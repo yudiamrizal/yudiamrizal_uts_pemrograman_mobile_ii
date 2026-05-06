@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">FakerApi</string>
+    <string name="user_name">Nama User</string>
+    <string name="email">Email</string>
+    <string name="phone">Phone</string>
+    <string name="gender">Gender</string>
+    <string name="birthday">Tanggal Lahir</string>
+    <string name="city">Kota</string>
+    <string name="country">Negara</string>
+    <string name="website">Website</string>
+</resources>
