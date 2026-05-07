@@ -8,4 +8,7 @@
     <string name="city">Kota</string>
     <string name="country">Negara</string>
     <string name="website">Website</string>
+    <string name="id">ID</string>
+    <string name="street">Street</string>
+    <string name="zipcode">Zipcode</string>
 </resources>

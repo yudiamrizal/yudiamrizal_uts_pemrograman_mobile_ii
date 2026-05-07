@@ -7,11 +7,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import id.ac.polbeng.yudiamrizal.fakerapi.databinding.ItemUserBinding
 import id.ac.polbeng.yudiamrizal.fakerapi.model.UserItem
-import id.ac.polbeng.yudiamrizal.fakerapi.helpers.Config
+import id.ac.polbeng.yudiamrizal.fakerapi.R
 class UserAdapter :
     ListAdapter<UserItem, UserAdapter.MyViewHolder>(DIFF_CALLBACK) {
 
-    private lateinit var onItemClickCallback: OnItemClickCallback
+    //private lateinit var onItemClickCallback: OnItemClickCallback
+    private var onItemClickCallback: OnItemClickCallback? = null
 
     interface OnItemClickCallback {
         fun onItemClicked(data: UserItem)
@@ -35,7 +36,7 @@ class UserAdapter :
         holder.bind(user)
 
         holder.itemView.setOnClickListener {
-            onItemClickCallback.onItemClicked(user)
+            onItemClickCallback?.onItemClicked(user)
         }
     }
 
@@ -46,9 +47,23 @@ class UserAdapter :
             binding.tvName.text = "${user.firstname} ${user.lastname}"
             binding.tvEmail.text = user.email
             binding.tvCity.text = user.address.city
+            //contoh image dari api avatar
+            //val testImage = "https://i.pravatar.cc/150?img=${user.id}"
+
+         //   Glide.with(itemView.context)
+           //     .load(testImage)
+           //     .placeholder(R.drawable.ic_person)
+           //     .error(R.drawable.ic_person)
+          //      .into(binding.imgUser)
+
+            val avatarUrl =
+                "https://api.dicebear.com/7.x/adventurer/png?seed=${user.firstname}"
 
             Glide.with(itemView.context)
-                .load(user.image)
+                .load(avatarUrl)
+                .placeholder(R.drawable.ic_person)
+                .error(R.drawable.ic_person)
+                .fallback(R.drawable.ic_person)
                 .into(binding.imgUser)
         }
     }

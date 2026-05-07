@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.gson.Gson
@@ -20,68 +21,181 @@ import retrofit2.Response
 
 class PersonFragment : Fragment() {
 
-    private lateinit var binding: FragmentPersonBinding
-    private lateinit var adapter: UserAdapter   // ✅ adapter jadi global
+    private var _binding: FragmentPersonBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var adapter: UserAdapter
+
+    // Simpan semua data user
+    private var allUsers: List<UserItem> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        binding = FragmentPersonBinding.inflate(inflater, container, false)
+
+        _binding = FragmentPersonBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
-        val layoutManager = LinearLayoutManager(requireContext())
-        binding.rvUser.layoutManager = layoutManager
+        super.onViewCreated(view, savedInstanceState)
 
-        // ✅ inisialisasi adapter sekali saja
-        adapter = UserAdapter()
-        binding.rvUser.adapter = adapter
-
-        // ✅ set click listener sekali saja
-        adapter.setOnItemClickCallback(object : UserAdapter.OnItemClickCallback {
-            override fun onItemClicked(data: UserItem) {
-                val intent = Intent(requireContext(), DetailUser::class.java)
-                val json = Gson().toJson(data)
-                intent.putExtra(Config.EXTRA_USER, json)
-                startActivity(intent)
-            }
-        })
+        setupRecyclerView()
+        setupFilterButton()
+        setupSwipeRefresh()
 
         getUsers()
     }
 
+    // =========================
+    // RecyclerView
+    // =========================
+
+    private fun setupRecyclerView() {
+
+        adapter = UserAdapter()
+
+        binding.rvUser.layoutManager =
+            LinearLayoutManager(requireContext())
+
+        binding.rvUser.adapter = adapter
+
+        adapter.setOnItemClickCallback(
+            object : UserAdapter.OnItemClickCallback {
+
+                override fun onItemClicked(data: UserItem) {
+
+                    val intent =
+                        Intent(requireContext(), DetailUser::class.java)
+
+                    val json = Gson().toJson(data)
+
+                    intent.putExtra(Config.EXTRA_USER, json)
+
+                    startActivity(intent)
+                }
+            }
+        )
+    }
+
+    // =========================
+    // Filter Button
+    // =========================
+
+    private fun setupFilterButton() {
+
+        // Default pilih Male
+        binding.toggleGender.check(binding.btnMale.id)
+
+        binding.toggleGender.addOnButtonCheckedListener {
+
+                _, checkedId, isChecked ->
+
+            if (isChecked) {
+
+                when (checkedId) {
+
+                    binding.btnMale.id -> {
+                        filterUsers("male")
+                    }
+
+                    binding.btnFemale.id -> {
+                        filterUsers("female")
+                    }
+                }
+            }
+        }
+    }
+
+    // =========================
+    // Swipe Refresh
+    // =========================
+
+    private fun setupSwipeRefresh() {
+
+        binding.swipeRefresh.setOnRefreshListener {
+            getUsers()
+        }
+    }
+
+    // =========================
+    // Request API
+    // =========================
+
     private fun getUsers() {
-        // tampilkan loading (opsional kalau ada progressBar)
+
         binding.progressBar.visibility = View.VISIBLE
 
         val client = ApiConfig.getApiService().getUsers()
 
         client.enqueue(object : Callback<UserResponse> {
+
             override fun onResponse(
                 call: Call<UserResponse>,
                 response: Response<UserResponse>
             ) {
+
                 binding.progressBar.visibility = View.GONE
+                binding.swipeRefresh.isRefreshing = false
 
                 if (response.isSuccessful) {
+
                     response.body()?.data?.let {
+
                         setData(it)
                     }
                 }
             }
 
-            override fun onFailure(call: Call<UserResponse>, t: Throwable) {
+            override fun onFailure(
+                call: Call<UserResponse>,
+                t: Throwable
+            ) {
+
                 binding.progressBar.visibility = View.GONE
+                binding.swipeRefresh.isRefreshing = false
+
+                Toast.makeText(
+                    requireContext(),
+                    "Gagal mengambil data",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         })
     }
 
+    // =========================
+    // Simpan Data API
+    // =========================
+
     private fun setData(users: List<UserItem>) {
-        // ✅ hanya update data, tidak buat adapter baru
-        adapter.submitList(users)
+
+        allUsers = users
+
+        // Default tampil Male
+        filterUsers("male")
+    }
+
+    // =========================
+    // Filter Gender
+    // =========================
+
+    private fun filterUsers(gender: String) {
+
+        val filteredList = allUsers.filter {
+
+            it.gender.lowercase() == gender
+        }
+
+        adapter.submitList(filteredList)
+    }
+
+    override fun onDestroyView() {
+
+        super.onDestroyView()
+        _binding = null
     }
 }

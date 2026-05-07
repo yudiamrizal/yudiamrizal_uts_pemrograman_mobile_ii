@@ -7,7 +7,7 @@ import com.google.gson.Gson
 import id.ac.polbeng.yudiamrizal.fakerapi.databinding.ActivityDetailUserBinding
 import id.ac.polbeng.yudiamrizal.fakerapi.helpers.Config
 import id.ac.polbeng.yudiamrizal.fakerapi.model.UserItem
-
+import id.ac.polbeng.yudiamrizal.fakerapi.R
 class DetailUser : AppCompatActivity() {
 
     private lateinit var binding: ActivityDetailUserBinding
@@ -16,9 +16,13 @@ class DetailUser : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDetailUserBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.btnBack.setOnClickListener {
+            finish()
+        }
 
         // Ambil data dari intent
-        val json = intent.getStringExtra(Config.EXTRA_USER)
+        //val json = intent.getStringExtra(Config.EXTRA_USER)
+        val json = intent.getStringExtra(Config.EXTRA_USER) ?: return
 
         val user = Gson().fromJson(json, UserItem::class.java)
 
@@ -35,8 +39,15 @@ class DetailUser : AppCompatActivity() {
         binding.tvStreet.text = user.address.street
         binding.tvZipcode.text = user.address.zipcode
 
+        val avatarUrl =
+            "https://api.dicebear.com/7.x/adventurer/png?seed=${user.firstname}"
+
         Glide.with(this)
-            .load(user.image)
+            .load(avatarUrl)
+            .placeholder(R.drawable.ic_person)
+            .error(R.drawable.ic_person)
+            .fallback(R.drawable.ic_person)
             .into(binding.imgUser)
     }
+
 }
